@@ -31,7 +31,7 @@ pipeline {
                 dir('app') {
                     withSonarQubeEnv('sonarqube-local') {
                         sh '''
-                            mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:4.0.0.4121:sonar \
+                            mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:3.11.0.3922:sonar \
                               -Dsonar.projectKey=devsecops-sample-app \
                               -Dsonar.projectName=devsecops-sample-app
                         '''
