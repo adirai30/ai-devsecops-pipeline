@@ -1,0 +1,17 @@
+# Maven
+app/target/
+
+# Terraform: state files can contain secrets, never commit them
+terraform/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+
+# Python
+__pycache__/
+.venv/
+.env
+
+# Keys and credentials
+*.pem
+*.key
