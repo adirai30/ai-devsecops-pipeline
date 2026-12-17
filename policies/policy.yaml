@@ -1,0 +1,16 @@
+# Security gate thresholds used by the pipeline.
+# Change these values to tighten or relax the policy without editing the Jenkinsfile.
+
+trivy:
+  fail_on_severity: CRITICAL     # build fails if any finding at or above this level exists
+  report_severity: HIGH          # findings at this level are reported but do not fail the build
+  ignore_unfixed: true           # skip vulnerabilities that have no fix available yet
+
+sonarqube:
+  quality_gate_required: true    # build fails if the SonarQube quality gate is red
+  max_new_critical_issues: 0     # no new critical code issues allowed
+
+deployment:
+  require_manual_approval: true  # a person must approve before deploying to EKS
+  allowed_branches:
+    - main
