@@ -27,6 +27,10 @@ pipeline {
         }
 
         stage('SonarQube Analysis') {
+            environment {
+                JAVA_HOME = '/opt/jdk21'
+                PATH      = "/opt/jdk21/bin:${env.PATH}"
+            }
             steps {
                 dir('app') {
                     withSonarQubeEnv('sonarqube-local') {
