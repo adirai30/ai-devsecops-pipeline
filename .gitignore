@@ -15,3 +15,6 @@ __pycache__/
 # Keys and credentials
 *.pem
 *.key
+
+# Terraform plan files can contain sensitive values
+terraform/tfplan

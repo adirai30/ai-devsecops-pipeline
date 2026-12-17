@@ -46,11 +46,12 @@ resource "aws_security_group" "devops_server" {
 }
 
 resource "aws_instance" "devops_server" {
-  ami                    = data.aws_ami.ubuntu.id
-  instance_type          = var.jenkins_instance_type
-  subnet_id              = module.vpc.public_subnets[0]
+  ami                         = data.aws_ami.ubuntu.id
+  instance_type               = var.jenkins_instance_type
+  subnet_id                   = module.vpc.public_subnets[0]
   associate_public_ip_address = true
-  vpc_security_group_ids = [aws_security_group.devops_server.id]
+  vpc_security_group_ids      = [aws_security_group.devops_server.id]
+  iam_instance_profile        = aws_iam_instance_profile.devops_server.name
 
   root_block_device {
     volume_size = 30
@@ -61,7 +62,7 @@ resource "aws_instance" "devops_server" {
     #!/bin/bash
     set -e
     apt-get update -y
-    apt-get install -y docker.io openjdk-17-jdk
+    apt-get install -y docker.io openjdk-17-jdk awscli
     systemctl enable --now docker
     usermod -aG docker ubuntu
 

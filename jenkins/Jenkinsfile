@@ -5,6 +5,13 @@ pipeline {
         disableConcurrentBuilds()
     }
 
+    environment {
+        AWS_REGION   = 'us-west-2'
+        ECR_REGISTRY = '664399087244.dkr.ecr.us-west-2.amazonaws.com'
+        IMAGE_NAME   = 'devsecops-sample-app'
+        IMAGE        = "664399087244.dkr.ecr.us-west-2.amazonaws.com/devsecops-sample-app:${BUILD_NUMBER}"
+    }
+
     stages {
 
         stage('Checkout') {
@@ -43,11 +50,42 @@ pipeline {
                 }
             }
         }
+
+        stage('Docker Build') {
+            steps {
+                sh 'docker build -t ${IMAGE} .'
+            }
+        }
+
+        stage('Trivy Scan') {
+            steps {
+                // Report HIGH findings without failing the build
+                sh '''
+                    docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+                      aquasec/trivy:0.58.1 image --severity HIGH --exit-code 0 --no-progress ${IMAGE}
+                '''
+                // Fail the build on CRITICAL findings
+                sh '''
+                    docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+                      aquasec/trivy:0.58.1 image --severity CRITICAL --exit-code 1 --no-progress ${IMAGE}
+                '''
+            }
+        }
+
+        stage('Push to ECR') {
+            steps {
+                sh '''
+                    aws ecr get-login-password --region ${AWS_REGION} | \
+                      docker login --username AWS --password-stdin ${ECR_REGISTRY}
+                    docker push ${IMAGE}
+                '''
+            }
+        }
     }
 
     post {
         success {
-            echo 'Build, tests and SonarQube analysis passed.'
+            echo "Pipeline passed. Image pushed: ${IMAGE}"
         }
         failure {
             echo 'Pipeline failed. Check the stage logs above.'
