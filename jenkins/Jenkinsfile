@@ -8,7 +8,7 @@ pipeline {
     environment {
         AWS_REGION   = 'us-west-2'
         ECR_REGISTRY = '664399087244.dkr.ecr.us-west-2.amazonaws.com'
-        IMAGE        = "664399087244.dkr.ecr.us-west-2.amazonaws.com/devsecops-sample-app:${BUILD_NUMBER}"
+        IMAGE        = "664399087244.dkr.ecr.us-west-2.amazonaws.com/devsecops-sample-app:${BUILD_TAG}"
     }
 
     stages {
