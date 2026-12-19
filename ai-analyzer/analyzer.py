@@ -13,7 +13,7 @@ import sys
 
 import requests
 
-MODEL = "gemini-2.0-flash"
+MODEL = "gemini-flash-latest"
 API_URL = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
 MAX_FINDINGS = 40
 SEVERITIES = {"HIGH", "CRITICAL"}
