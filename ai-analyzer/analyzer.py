@@ -4,12 +4,13 @@ AI security analyzer.
 Reads a Trivy JSON report, asks Gemini to explain the HIGH and CRITICAL
 findings and suggest fixes, and writes a Markdown report.
 
-If the API key is missing or the API call fails, the script writes the raw
-findings instead and exits with code 0, so the pipeline keeps going.
+If the API key is missing or the API call fails after retries, the script
+writes the raw findings instead and exits with code 0, so the pipeline keeps going.
 """
 import json
 import os
 import sys
+import time
 
 import requests
 
@@ -17,6 +18,8 @@ MODEL = "gemini-flash-latest"
 API_URL = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
 MAX_FINDINGS = 40
 SEVERITIES = {"HIGH", "CRITICAL"}
+MAX_ATTEMPTS = 3
+TIMEOUT_SECONDS = 120
 
 
 def load_findings(report_path):
@@ -63,14 +66,23 @@ def ask_gemini(findings, api_key):
         "Do not invent CVE IDs or versions that are not in the data.\n\n"
         + json.dumps(findings[:MAX_FINDINGS], indent=2)
     )
-    response = requests.post(
-        API_URL,
-        headers={"x-goog-api-key": api_key, "Content-Type": "application/json"},
-        json={"contents": [{"parts": [{"text": prompt}]}]},
-        timeout=60,
-    )
-    response.raise_for_status()
-    return response.json()["candidates"][0]["content"]["parts"][0]["text"]
+    last_error = None
+    for attempt in range(1, MAX_ATTEMPTS + 1):
+        try:
+            response = requests.post(
+                API_URL,
+                headers={"x-goog-api-key": api_key, "Content-Type": "application/json"},
+                json={"contents": [{"parts": [{"text": prompt}]}]},
+                timeout=TIMEOUT_SECONDS,
+            )
+            response.raise_for_status()
+            return response.json()["candidates"][0]["content"]["parts"][0]["text"]
+        except requests.RequestException as exc:
+            last_error = exc
+            print(f"Gemini attempt {attempt} failed: {exc}")
+            if attempt < MAX_ATTEMPTS:
+                time.sleep(5 * attempt)
+    raise last_error
 
 
 def main():
